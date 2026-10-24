@@ -1,0 +1,151 @@
+@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap');
+
+/* Plain surface the stacks are fanned out on */
+.paper-table {
+  padding: 2.5rem 1.5rem 2.5rem;
+  overflow-x: clip;
+}
+
+/* A stack of three letter-size sheets, clipped together at the top-left corner */
+.paper-stack {
+  --tilt: 0deg;
+  position: relative;
+  width: min(21em, 100%);
+  margin: 1rem 2rem 3rem;
+  transform: rotate(var(--tilt));
+  transform-origin: 0.6rem 0.6rem;
+}
+
+.paper-sheet {
+  background: #fdfdf8;
+  aspect-ratio: 8.5 / 11;
+  padding: 2rem 1rem 1rem;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.2),
+    0 10px 20px -6px rgba(20, 10, 0, 0.55);
+}
+
+/* Back sheets fan out from under the clip */
+.paper-sheet--back1,
+.paper-sheet--back2 {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+  transform-origin: 0.6rem 0.6rem;
+}
+.paper-sheet--back2 {
+  background: #f1efe6;
+  transform: rotate(6deg);
+}
+.paper-sheet--back1 {
+  background: #f7f6ef;
+  transform: rotate(3deg);
+}
+
+.paper-sheet--front {
+  position: relative;
+  /* faint lighting falloff so the sheet doesn't look flat */
+  background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.7), rgba(0, 0, 0, 0.03));
+  color: #1f2937;
+}
+
+/* Front sheet typeset like the first page of a journal article */
+.journal {
+  display: flex;
+  flex-direction: column;
+  font-family: "Source Serif 4", Georgia, "Times New Roman", serif;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: #1a1a1a;
+}
+.journal a {
+  color: #7f1d1d;
+  text-decoration: underline;
+  text-decoration-thickness: 0.5px;
+  text-underline-offset: 2px;
+}
+.journal-authors a {
+  color: inherit;
+  text-decoration-style: dotted;
+}
+.journal-authors a:hover {
+  color: #b91c1c;
+}
+.journal-running-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding-bottom: 0.25rem;
+  /* thick-thin double rule under the running head */
+  border-bottom: 2px solid #1a1a1a;
+  box-shadow: 0 3px 0 -2px #fdfdf8, 0 4px 0 -2px #1a1a1a;
+  font-size: 0.62rem;
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+  color: #444;
+}
+.journal-title {
+  margin: 0.9rem 0 0.6rem;
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.22;
+  text-align: center;
+  letter-spacing: -0.005em;
+}
+.journal-label {
+  font-size: 0.6rem;
+  font-variant: small-caps;
+  letter-spacing: 0.12em;
+  text-transform: lowercase;
+  color: #7f1d1d;
+  text-align: center;
+}
+.journal-authors {
+  min-height: 2.6rem;
+  margin-top: 0.1rem;
+  text-align: center;
+}
+.journal-body {
+  margin-top: 0.15rem;
+}
+.journal-section {
+  margin-top: 0.6rem;
+  padding-top: 0.5rem;
+  border-top: 0.5px solid #1a1a1a;
+}
+.journal-figure {
+  margin: auto 0 0;
+  padding-top: 0.6rem;
+}
+
+/* Images look printed onto the page */
+.paper-print {
+  mix-blend-mode: multiply;
+}
+
+/* Paperclip laid across the top-left corner: bottom end hangs past the left edge, top end past the top edge */
+.paper-clip {
+  position: absolute;
+  top: -0.8rem;
+  left: 0.025rem;
+  width: 1.15rem;
+  height: 2.8rem;
+  transform: rotate(45deg);
+  overflow: visible;
+}
+.paper-clip--front {
+  z-index: 2;
+}
+
+@media (max-width: 640px) {
+  .paper-table {
+    padding: 1.5rem 0.25rem 2rem;
+  }
+  .paper-stack {
+    margin: 0.75rem 0.5rem 2.5rem;
+  }
+  .paper-sheet {
+    padding: 2rem 0.75rem 1rem;
+  }
+}

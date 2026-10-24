@@ -1,0 +1,223 @@
+@import url('https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Barlow+Condensed:wght@500;600&display=swap');
+
+/* Plain surface the sheets are taped down on */
+.drafting-table {
+  padding: 2.5rem 1.5rem;
+  overflow-x: clip;
+}
+
+/* A portrait plan sheet on drafting vellum, taped at the top corners */
+.drafting-sheet {
+  --tilt: 0deg;
+  --ink: #2b2f36;
+  --line: #3c4450;
+  --grid: rgba(70, 110, 160, 0.09);
+  --grid-major: rgba(70, 110, 160, 0.16);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  /* same footprint as the clipped paper stacks so the rows line up */
+  width: min(21em, 100%);
+  aspect-ratio: 8.5 / 11;
+  /* hold the ratio; the drawing shrinks to make room instead */
+  min-height: 0;
+  margin: 1rem 2rem 3rem;
+  padding: 1.1rem;
+  color: var(--ink);
+  background-color: #f6f4ec;
+  /* faint lighting falloff, then a fine blue drafting grid with heavier lines every fifth */
+  background-image:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.55), rgba(0, 0, 0, 0.03)),
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 100% 100%, 40px 40px, 40px 40px, 8px 8px, 8px 8px;
+  background-position: 0 0, -1px -1px, -1px -1px, -1px -1px, -1px -1px;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.18),
+    0 10px 20px -8px rgba(20, 10, 0, 0.45);
+  transform: rotate(var(--tilt));
+  font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+}
+
+/* Drafting tape: translucent beige strips with torn ends */
+.drafting-tape {
+  position: absolute;
+  top: -0.55rem;
+  z-index: 2;
+  width: 3.6rem;
+  height: 1.15rem;
+  background: rgba(232, 220, 180, 0.78);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);
+  clip-path: polygon(3% 8%, 0 30%, 4% 52%, 1% 78%, 4% 100%, 97% 94%, 100% 70%, 96% 46%, 100% 22%, 97% 0);
+}
+.drafting-tape--left {
+  left: -1.1rem;
+  transform: rotate(-38deg);
+}
+.drafting-tape--right {
+  right: -1.1rem;
+  transform: rotate(36deg);
+}
+
+/* Grid reference marks in the margin */
+.drafting-refs {
+  position: absolute;
+  display: flex;
+  justify-content: space-around;
+  font-size: 0.55rem;
+  letter-spacing: 0.05em;
+  color: #6b7280;
+  pointer-events: none;
+}
+.drafting-refs--cols {
+  top: 0.15rem;
+  left: 1.1rem;
+  right: 1.1rem;
+}
+.drafting-refs--rows {
+  top: 1.1rem;
+  bottom: 1.1rem;
+  left: 0.35rem;
+  flex-direction: column;
+}
+
+/* Heavy border line with the title block across the top */
+.drafting-frame {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  border: 1.5px solid var(--line);
+  outline: 0.5px solid var(--line);
+  outline-offset: 2px;
+}
+
+.drafting-drawing {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  justify-content: center;
+  /* undo the global figure styles in home.css */
+  width: auto;
+  height: auto;
+  overflow: visible;
+  background: none;
+  margin: 0;
+  padding: 0.9rem 0.9rem 0.6rem;
+}
+/* Images look plotted onto the vellum, with the grid showing through */
+.drafting-print {
+  display: block;
+  flex: 0 1 auto;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 15em;
+  margin: auto;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.drafting-caption {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.6rem;
+  color: var(--ink);
+}
+/* Rubber stamp marking the sheet as a workshop */
+.drafting-stamp {
+  margin-left: auto;
+  padding: 0.1rem 0.45rem 0.05rem;
+  border: 2px solid #991b1b;
+  border-radius: 3px;
+  outline: 0.5px solid #991b1b;
+  outline-offset: 1.5px;
+  color: #991b1b;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1.1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: rotate(-4deg);
+  opacity: 0.85;
+  mix-blend-mode: multiply;
+}
+
+/* Title block: stacked ruled cells, small-caps labels, hand-lettered entries */
+.drafting-titleblock {
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1.5px solid var(--line);
+  background: rgba(246, 244, 236, 0.75);
+}
+.drafting-cell {
+  padding: 0.35rem 0.5rem 0.45rem;
+  border-bottom: 0.5px solid var(--line);
+}
+.drafting-cell:last-child {
+  border-bottom: 0;
+}
+.drafting-cell--split {
+  display: flex;
+  justify-content: space-between;
+  padding: 0;
+}
+.drafting-refs-cell {
+  flex: 1;
+}
+.drafting-refs-cell:not(:first-child) {
+  border-left: 0.5px solid var(--line);
+}
+.drafting-cell--split > div {
+  display: flex;
+  align-items: center;
+  padding: 0.35rem 0.5rem 0.45rem;
+}
+.drafting-title {
+  margin-top: 0.2rem;
+  font-family: "Architects Daughter", cursive;
+  font-size: 0.92rem;
+  line-height: 1.25;
+}
+.drafting-body {
+  margin-top: 0.1rem;
+  font-family: "Architects Daughter", cursive;
+  font-size: 0.7rem;
+  line-height: 1.35;
+}
+/* Architects Daughter has a single weight, so bold is drawn with a stroke */
+.drafting-body strong {
+  color: #111;
+  -webkit-text-stroke: 0.6px currentColor;
+}
+.drafting-body a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 2px;
+}
+/* names with a homepage turn red on hover */
+.drafting-body a:hover {
+  color: #b91c1c;
+}
+.drafting-links {
+  overflow-wrap: anywhere;
+}
+.drafting-links a {
+  color: #7f1d1d;
+}
+
+@media (max-width: 640px) {
+  .drafting-table {
+    padding: 1.5rem 0.25rem 2rem;
+  }
+  .drafting-sheet {
+    width: calc(100% - 1rem);
+    margin: 0.75rem 0.5rem 2.5rem;
+    padding: 0.9rem;
+  }
+}
