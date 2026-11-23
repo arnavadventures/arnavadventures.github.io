@@ -327,7 +327,8 @@ function Car({ color, px }: { color: string; px: number }) {
   );
 }
 
-const pct = (t: number) => ((t - START) / (END - START)) * 100;
+// Axis runs newest-first: END on the left, START on the right
+const pct = (t: number) => ((END - t) / (END - START)) * 100;
 
 // Greedy lane packing so overlapping placements stack
 function assignLanes(items: Placement[]) {
@@ -365,8 +366,9 @@ type Hover =
 
 function Timeline() {
   const [hover, setHover] = useState<Hover>(null);
-  // Clock in timeline years: the cars start driving once the timeline scrolls into view
-  const [t, setT] = useState(START);
+  // Clock in timeline years, running backward from the present: the cars start
+  // driving once the timeline scrolls into view
+  const [t, setT] = useState(END);
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(FULL_W);
 
@@ -379,7 +381,7 @@ function Timeline() {
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setT(NOW + FADE);
+      setT(START - FADE);
       return;
     }
     let raf = 0;
@@ -389,9 +391,9 @@ function Timeline() {
         io.disconnect();
         const t0 = performance.now();
         const tick = (ms: number) => {
-          const next = START + ((ms - t0) / 1000) * DRIVE_SPEED;
-          setT(Math.min(next, NOW + FADE));
-          if (next < NOW + FADE) raf = requestAnimationFrame(tick);
+          const next = NOW - ((ms - t0) / 1000) * DRIVE_SPEED;
+          setT(Math.max(next, START - FADE));
+          if (next > START - FADE) raf = requestAnimationFrame(tick);
         };
         raf = requestAnimationFrame(tick);
       },
@@ -461,9 +463,9 @@ function Timeline() {
         {PLACEMENTS.map((p, i) => {
           const active = hover?.type === "placement" && hover.index === i;
           const head = Math.min(Math.max(t, p.start), p.end);
-          const ongoing = p.end === NOW;
+          // Each car drives from the placement's end (left) back to its start (right)
           const carOpacity =
-            t < p.start ? 0 : ongoing || t < p.end ? 1 : Math.max(0, 1 - (t - p.end) / FADE);
+            t > p.end ? 0 : t > p.start ? 1 : Math.max(0, 1 - (p.start - t) / FADE);
           const top = lanes[i] * (sz.stripeH + sz.stripeGap);
           return [
             carOpacity > 0 && (
@@ -483,8 +485,10 @@ function Timeline() {
               key={p.label}
               className="absolute overflow-hidden cursor-pointer transition-opacity"
               style={{
-                left: `${pct(p.start)}%`,
-                width: `${pct(head) - pct(p.start)}%`,
+                left: `${pct(p.end)}%`,
+                width: `${pct(p.start) - pct(p.end)}%`,
+                // Reveal from the end (left) toward the start (right) as the car drives
+                clipPath: `inset(0 ${((head - p.start) / (p.end - p.start)) * 100}% 0 0)`,
                 top,
                 height: sz.stripeH,
                 color: p.color,
