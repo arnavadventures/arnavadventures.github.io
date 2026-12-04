@@ -336,6 +336,31 @@ const PEOPLE: Person[] = [
     ],
     colors: { F: "#a57b45", f: "#c9a265", S: SKIN_LIGHT, G: "#6b6b6b", E: "#5b7f6e", M: "#c0786b", D: "#1c1917", L: "#334155", K: "#1c1917" },
   }),
+  visitor({
+    id: "kartik",
+    name: "Kartik Chandra",
+    field: "graphics & theory of mind",
+    says: "Hi! Crocs count as hiking boots, right?",
+    grid: [
+      ".H.HH.HH.H..",
+      "HHHHHHHHHHH.",
+      "HHHHHHHHHHHH",
+      "HHHSHSSHSHHH",
+      ".HSSSSSSSSH.",
+      ".HSESSSESSH.",
+      "..SSSSSSSS..",
+      "..SSSSSSSS..",
+      "..sSSSMMSs..",
+      "...ssssss...",
+      "....SSSS....",
+      "..RCCCCCCR..",
+      "SBBBBBBBBBBS",
+      "SRRRRRRRRRRS",
+      "..BBBBBBBB..",
+      "..RRRRRRRR..",
+    ],
+    colors: { H: "#141210", S: "#a8704a", s: "#8e5e3e", E: HAIR, M: "#6b3a2a", R: "#8b2e3a", B: "#7d7f9e", C: "#6e1d1d", L: "#1e2a44", K: "#f26522" },
+  }),
 ];
 
 // ---- The road ----
