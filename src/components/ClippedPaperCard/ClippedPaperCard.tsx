@@ -55,7 +55,9 @@ const ClippedPaperCard: React.FC<IClippedPaperCard & { index?: number }> = (prop
 					<em>{o.venue}</em>
 					{o.pdf && <a target="_blank" rel="noreferrer" href={o.pdf}>PDF</a>}
 				</div>}
-				<h3 className="journal-title">{o.title}</h3>
+				<h3 className="journal-title">
+					{o.pdf ? <a target="_blank" rel="noreferrer" href={o.pdf}>{o.title}</a> : o.title}
+				</h3>
 				<div className="journal-authors">{o.authors}</div>
 				{props.contribution && <>
 					<div className="journal-label">Contribution</div>
