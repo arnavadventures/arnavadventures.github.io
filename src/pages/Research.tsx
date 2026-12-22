@@ -287,6 +287,7 @@ const workshops = [
     title:
       "Unconventional communication: making meaning across modalities",
     venue: "CogSci 2026",
+    pdf: "/workshops/unconventional_comm_2026_cogsci.pdf",
     authors: (
       <>
         <strong>Arnav Verma</strong>,{" "}
@@ -327,7 +328,7 @@ const workshops = [
         <ALink
           className="text-red-800"
           text="[proposal]"
-          href="https://unconventional-communication.github.io/unconventional_comm_cogsci2026.pdf"
+          href="/workshops/unconventional_comm_2026_cogsci.pdf"
         />
       </div>
     ),
@@ -339,6 +340,7 @@ const workshops = [
     title:
       "Minds in the Making: A workshop for cognitive science and design thinking",
     venue: "CogSci 2025",
+    pdf: "/workshops/minds_in_the_making_2025_cogsci.pdf",
     authors: (
       <>
         <ALink
@@ -370,7 +372,7 @@ const workshops = [
         <ALink
           className="text-red-800"
           text="[proposal]"
-          href="https://escholarship.org/uc/item/21g9p2jt"
+          href="/workshops/minds_in_the_making_2025_cogsci.pdf"
         />
       </div>
     ),
@@ -419,6 +421,7 @@ const workshops = [
     title:
       "COGGRAPH: Building bridges between cognitive science and computer graphics",
     venue: "CogSci 2024",
+    pdf: "/workshops/coggraph_2024_cogsci.pdf",
     authors: (
       <>
         <ALink
@@ -470,7 +473,7 @@ const workshops = [
         <ALink
           className="text-red-800"
           text="[proposal]"
-          href="https://escholarship.org/uc/item/10x2163k"
+          href="/workshops/coggraph_2024_cogsci.pdf"
         />
       </div>
     ),

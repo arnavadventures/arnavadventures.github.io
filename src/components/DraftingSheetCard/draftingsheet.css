@@ -183,6 +183,12 @@
   font-size: 0.92rem;
   line-height: 1.25;
 }
+.drafting-title a:hover,
+.drafting-title a:focus-visible {
+  color: #7f1d1d;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
 .drafting-body {
   margin-top: 0.1rem;
   font-family: "Architects Daughter", cursive;

@@ -5,6 +5,7 @@ interface IDraftingSheetCard {
 	name: string;
 	title: string;
 	venue?: string;
+	pdf?: string;
 	authors: JSX.Element;
 	website: JSX.Element | string;
 	imgSrc: string;
@@ -39,7 +40,9 @@ const DraftingSheetCard: React.FC<IDraftingSheetCard & { index?: number }> = (pr
 
 				<div className="drafting-titleblock">
 					<div className="drafting-cell">
-						<h3 className="drafting-title">{o.title}</h3>
+						<h3 className="drafting-title">
+							{o.pdf ? <a target="_blank" rel="noreferrer" href={o.pdf}>{o.title}</a> : o.title}
+						</h3>
 					</div>
 					<div className="drafting-cell">
 						<div className="drafting-body">{o.authors}</div>
