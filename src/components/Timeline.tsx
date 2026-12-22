@@ -1,8 +1,9 @@
-import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, memo, useEffect, useRef, useState } from "react";
 import stanfordBlockS from "../assets/stanford-block-s.png";
 import teclSplat from "../assets/tecl-splat.png";
 import dgpLogo from "../assets/dgp-logo.png";
 import uoftLogo from "../assets/uoft-logo.png";
+import { COLORS as HIKER_COLORS, HEAD, WALK, type Pixel } from "./Header/hikerSprite";
 
 const UofTLogo = () => (
   <img src={uoftLogo} alt="University of Toronto" className="inline-block h-[1em] align-[-0.2em]" />
@@ -11,9 +12,13 @@ const UofTLogo = () => (
 // Dates are fractional years: year + (month - 1) / 12
 const ym = (year: number, month: number) => year + (month - 1) / 12;
 
+// Today, so ongoing placements always run up to the current date
+const today = new Date();
+const NOW = ym(today.getFullYear(), today.getMonth() + 1) + (today.getDate() - 1) / 365;
+
 const START = 2020;
-const END = 2027;
-const NOW = ym(2026, 10);
+// The axis ends at the first year mark after today
+const END = Math.ceil(NOW);
 
 type Placement = {
   label: string;
@@ -56,7 +61,7 @@ const MitLogo = () => (
 
 // MIT Vis Group logo: "v" in red, "i" in yellow, "s" in gray blocks
 const MitVisLogo = () => (
-  <svg viewBox="306 336 145 81" className="inline-block h-[0.9em] w-auto align-[-0.1em] mx-0.5" aria-label="Vis">
+  <svg viewBox="306 336 145 81" className="inline-block h-[1.05em] w-auto align-[-0.15em] mx-0.5" aria-label="Vis">
     <g fill="#B94700">
       <path d="M306.799,397.896c0,1.027,0.833,1.86,1.86,1.86h13.954c1.027,0,1.86-0.833,1.86-1.86v-30.698c0-1.027-0.833-1.86-1.86-1.86h-13.954c-1.027,0-1.86,0.833-1.86,1.860V397.896z" />
       <path d="M323.543,414.64c0,1.027,0.833,1.86,1.86,1.86h13.954c1.028,0,1.86-0.833,1.86-1.86v-13.954c0-1.027-0.833-1.859-1.86-1.859h-13.954c-1.027,0-1.86,0.832-1.86,1.859V414.64z" />
@@ -95,7 +100,7 @@ const PLACEMENTS: Placement[] = [
   },
   {
     label: "DGP Visualization Group",
-    advisor: { name: "Dr. Fanny Chevalier", href: "https://www.fannychevalier.net/" },
+    advisor: { name: "Dr. Fanny Chevalier", href: "https://www.dgp.toronto.edu/" },
     short: (
       <>
         <img src={dgpLogo} alt="DGP" className="inline-block h-[1em] align-[-0.25em] mr-1" />
@@ -127,10 +132,10 @@ const PLACEMENTS: Placement[] = [
   },
   {
     label: "MIT Visualization Group",
-    advisor: { name: "Dr. Arvind Satyanarayan", href: "https://arvindsatya.com/" },
+    advisor: { name: "Dr. Arvind Satyanarayan", href: "https://vis.csail.mit.edu/" },
     short: (
       <>
-        <MitLogo /> <MitVisLogo /> Group
+        <MitVisLogo /> Group · <MitLogo />
       </>
     ),
     where: "MIT CSAIL",
@@ -246,7 +251,7 @@ const sizes = (width: number) => {
     stripeGap: Math.round(8 * s),
     dot: Math.max(18, Math.round(32 * s)),
     dotGap: Math.max(2, Math.round(4 * s)),
-    carPx: Math.max(1.5, 2.5 * s),
+    hikerPx: Math.max(1.75, 3.25 * s),
   };
 };
 
@@ -279,25 +284,19 @@ const PaperIcon = ({ className, style, size }: { className?: string; style?: CSS
   </svg>
 );
 
-// Pixel car, facing right, 16 x 8. C = body, filled with the placement color.
-const CAR = [
-  "....OOOOOO......",
-  "...OWWOWWWO.....",
-  "..OWWWOWWWWOO...",
-  "OCCCCCCCCCCCCCO.",
-  "OCCCCCCCCCCCCCCY",
-  "OOCCCCCCCCCCCCO.",
-  "..OTTO....OTTO..",
-  "...OO......OO...",
-];
-const CAR_COLORS: Record<string, string> = {
-  O: "#1c1917",
-  W: "#e0f2fe",
-  T: "#44403c",
-  Y: "#facc15",
-};
-// Timeline years per second of driving
-const DRIVE_SPEED = 1.1;
+// Pixel me, the same hiker as the header road: 16 x 20, facing right, feet on the last row
+const HIKER_COLS = 16;
+const HIKER_ROWS = 20;
+const toPixels = (lines: string[], top: number): Pixel[] =>
+  lines.flatMap((line, y) => [...line].map((c, x): Pixel => [x, y + top, c]));
+const HIKER_FRAMES = WALK.map((f) => {
+  const bob = f.bob ? 1 : 0;
+  return [...toPixels(HEAD, bob), ...toPixels(f.torso, 8 + bob), ...toPixels(f.legs, 15), ...f.extra];
+});
+// Seconds per walk frame
+const FRAME_DUR = 0.12;
+// Timeline years per second of walking
+const WALK_SPEED = 1.1;
 const FADE = 0.25;
 
 // Pixelated underline: a checkered row of pixels over a solid row
@@ -307,25 +306,23 @@ const underline = (color: string) => ({
   background: `linear-gradient(${color}, ${color}) bottom / 100% 3px no-repeat, repeating-linear-gradient(90deg, ${color} 0 3px, transparent 3px 6px) top / 100% 3px no-repeat`,
 });
 
-function Car({ color, px }: { color: string; px: number }) {
+const Hiker = memo(function Hiker({ frame, px }: { frame: number; px: number }) {
   return (
     <svg
-      width={CAR[0].length * px}
-      height={CAR.length * px}
+      width={HIKER_COLS * px}
+      height={HIKER_ROWS * px}
       shapeRendering="crispEdges"
-      className="tl-car block"
+      className="block"
+      aria-hidden="true"
     >
-      {CAR.flatMap((line, y) =>
-        [...line].map((c, x) => {
-          const fill = c === "C" ? color : CAR_COLORS[c];
-          return fill ? (
-            <rect key={`${x}-${y}`} x={x * px} y={y * px} width={px + 0.05} height={px + 0.05} fill={fill} />
-          ) : null;
-        })
+      {HIKER_FRAMES[frame].map(([x, y, c], i) =>
+        HIKER_COLORS[c] ? (
+          <rect key={i} x={x * px} y={y * px} width={px + 0.05} height={px + 0.05} fill={HIKER_COLORS[c]} />
+        ) : null
       )}
     </svg>
   );
-}
+});
 
 // Axis runs newest-first: END on the left, START on the right
 const pct = (t: number) => ((END - t) / (END - START)) * 100;
@@ -366,8 +363,8 @@ type Hover =
 
 function Timeline() {
   const [hover, setHover] = useState<Hover>(null);
-  // Clock in timeline years, running backward from the present: the cars start
-  // driving once the timeline scrolls into view
+  // Clock in timeline years, running backward from the present: I start
+  // walking once the timeline scrolls into view
   const [t, setT] = useState(END);
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(FULL_W);
@@ -391,7 +388,7 @@ function Timeline() {
         io.disconnect();
         const t0 = performance.now();
         const tick = (ms: number) => {
-          const next = NOW - ((ms - t0) / 1000) * DRIVE_SPEED;
+          const next = NOW - ((ms - t0) / 1000) * WALK_SPEED;
           setT(Math.max(next, START - FADE));
           if (next > START - FADE) raf = requestAnimationFrame(tick);
         };
@@ -415,6 +412,11 @@ function Timeline() {
   const axisY = stripesH + 12;
   const dotsH = (maxStack + 1) * (sz.dot + sz.dotGap);
   const totalH = axisY + dotsH + 32;
+
+  // I walk along the axis from the present back to my first placement, then fade out
+  const firstStart = Math.min(...PLACEMENTS.map((p) => p.start));
+  const hikerOpacity = t > NOW ? 0 : Math.min(1, Math.max(0, 1 - (firstStart - t) / FADE));
+  const hikerFrame = Math.floor(Math.max(0, NOW - t) / WALK_SPEED / FRAME_DUR) % HIKER_FRAMES.length;
 
   const years = Array.from({ length: END - START + 1 }, (_, i) => START + i);
 
@@ -440,11 +442,6 @@ function Timeline() {
 
   return (
     <div ref={ref} className="mt-8 mb-4 select-none">
-      <style>{`
-        .tl-car { animation: tl-bump 0.3s steps(2) infinite; }
-        @keyframes tl-bump { 50% { transform: translateY(-1px); } }
-        @media (prefers-reduced-motion: reduce) { .tl-car { animation: none; } }
-      `}</style>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mb-3 text-sm text-gray-600">
         <span className="flex items-center gap-1">
           <span className="inline-block w-8" style={underline("#6b7280")} />
@@ -463,32 +460,18 @@ function Timeline() {
         {PLACEMENTS.map((p, i) => {
           const active = hover?.type === "placement" && hover.index === i;
           const head = Math.min(Math.max(t, p.start), p.end);
-          // Each car drives from the placement's end (left) back to its start (right)
-          const carOpacity =
-            t > p.end ? 0 : t > p.start ? 1 : Math.max(0, 1 - (p.start - t) / FADE);
           const top = lanes[i] * (sz.stripeH + sz.stripeGap);
-          return [
-            carOpacity > 0 && (
-              <div
-                key={`${p.label}-car`}
-                className="absolute z-[1] pointer-events-none"
-                style={{
-                  left: `${pct(head)}%`,
-                  top: top + sz.stripeH - UNDERLINE_H - CAR.length * sz.carPx,
-                  opacity: carOpacity * (hover && !active ? 0.35 : 1),
-                }}
-              >
-                <Car color={p.color} px={sz.carPx} />
-              </div>
-            ),
-            <div
+          // The whole sign links to the lab or advisor website, when there is one
+          const Sign = p.advisor ? "a" : "div";
+          const link = p.advisor && { href: p.advisor.href, target: "_blank", rel: "noreferrer" };
+          return (
+            <Sign
               key={p.label}
-              className="absolute overflow-hidden cursor-pointer transition-opacity"
+              {...link}
+              className="absolute block overflow-hidden cursor-pointer transition-opacity"
               style={{
                 left: `${pct(p.end)}%`,
                 width: `${pct(p.start) - pct(p.end)}%`,
-                // Reveal from the end (left) toward the start (right) as the car drives
-                clipPath: `inset(0 ${((head - p.start) / (p.end - p.start)) * 100}% 0 0)`,
                 top,
                 height: sz.stripeH,
                 color: p.color,
@@ -498,31 +481,34 @@ function Timeline() {
               onMouseLeave={() => setHover(null)}
               onClick={() => setHover({ type: "placement", index: i })}
             >
+              {/* The underline is always there; only the sign above it gets revealed */}
               <div
-                className="px-1 whitespace-nowrap overflow-hidden text-ellipsis"
-                style={{ fontSize: sz.advFont, height: sz.advH, lineHeight: `${sz.advH}px` }}
+                style={{
+                  // Reveal from the end (left) toward the start (right) as I walk past
+                  clipPath: `inset(0 ${((head - p.start) / (p.end - p.start)) * 100}% 0 0)`,
+                }}
               >
-                {p.advisor && (
-                  <a
-                    href={p.advisor.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="underline decoration-dotted underline-offset-2"
-                  >
-                    {p.advisor.name}'s
-                  </a>
-                )}
-              </div>
-              <div
-                className="px-1 font-medium whitespace-nowrap overflow-hidden text-ellipsis"
-                style={{ fontSize: sz.labelFont, lineHeight: `${sz.labelH}px` }}
-              >
-                {p.emblem && <p.emblem />}
-                {p.short}
+                <div
+                  className="px-1 whitespace-nowrap overflow-hidden text-ellipsis"
+                  style={{ fontSize: sz.advFont, height: sz.advH, lineHeight: `${sz.advH}px` }}
+                >
+                  {p.advisor && (
+                    <span className="underline decoration-dotted underline-offset-2">
+                      {p.advisor.name}'s
+                    </span>
+                  )}
+                </div>
+                <div
+                  className="px-1 font-medium whitespace-nowrap overflow-hidden text-ellipsis"
+                  style={{ fontSize: sz.labelFont, lineHeight: `${sz.labelH}px` }}
+                >
+                  {p.emblem && <p.emblem />}
+                  {p.short}
+                </div>
               </div>
               <div style={underline(p.color)} />
-            </div>,
-          ];
+            </Sign>
+          );
         })}
 
         <div
@@ -566,6 +552,19 @@ function Timeline() {
             </div>
           );
         })}
+
+        {hikerOpacity > 0 && (
+          <div
+            className="absolute z-[1] pointer-events-none"
+            style={{
+              left: `${pct(t)}%`,
+              top: axisY - HIKER_ROWS * sz.hikerPx,
+              opacity: hikerOpacity,
+            }}
+          >
+            <Hiker frame={hikerFrame} px={sz.hikerPx} />
+          </div>
+        )}
 
         {tip && (
           <div
