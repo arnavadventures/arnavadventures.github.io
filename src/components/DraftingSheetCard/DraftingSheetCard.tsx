@@ -2,6 +2,7 @@ import React from 'react'
 import "./draftingsheet.css";
 
 interface IDraftingSheetCard {
+	id?: string;
 	name: string;
 	title: string;
 	venue?: string;
@@ -25,7 +26,7 @@ const DraftingSheetCard: React.FC<IDraftingSheetCard & { index?: number }> = (pr
 	const tilt = TILTS[i % TILTS.length]
 
 	return (
-		<div className="drafting-sheet" style={{ "--tilt": `${tilt}deg` } as React.CSSProperties}>
+		<div id={o.id} className="drafting-sheet scroll-mt-8" style={{ "--tilt": `${tilt}deg` } as React.CSSProperties}>
 			<span className="drafting-tape drafting-tape--left" aria-hidden="true" />
 			<span className="drafting-tape drafting-tape--right" aria-hidden="true" />
 

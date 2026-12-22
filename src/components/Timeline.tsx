@@ -163,6 +163,8 @@ type Pub = {
   venue: string;
   date: number;
   kind: "paper" | "workshop";
+  // id of the matching card in Research Escapades, when there is one
+  card?: string;
 };
 
 const PUBS: Pub[] = [
@@ -171,6 +173,7 @@ const PUBS: Pub[] = [
     venue: "CHI 2023",
     date: ym(2023, 4),
     kind: "paper",
+    card: "resource-allocation-2023",
   },
   {
     label: "RiskFix: Supporting expert validation of predictive timeseries models",
@@ -183,18 +186,21 @@ const PUBS: Pub[] = [
     venue: "CogSci 2024",
     date: ym(2024, 7),
     kind: "paper",
+    card: "human-machine-2024",
   },
   {
     label: "COGGRAPH: Building bridges between cognitive science and computer graphics",
     venue: "CogSci 2024 Workshop",
     date: ym(2024, 7),
     kind: "workshop",
+    card: "coggraph-2024",
   },
   {
     label: "Nightingale Workshop: Advancing the science of data and visualization literacy",
     venue: "Workshop",
-    date: ym(2024, 11), // TODO: confirm date
+    date: ym(2025, 7),
     kind: "workshop",
+    card: "nightingale-2025",
   },
   {
     label: "iModEst: disentangling -omic impacts on gene expression variation",
@@ -207,30 +213,35 @@ const PUBS: Pub[] = [
     venue: "Cognitive Research: Principles and Implications 2025",
     date: ym(2025, 3),
     kind: "paper",
+    card: "literacy-assessments-2025",
   },
   {
     label: "Measuring and predicting variation in the difficulty of questions about data visualizations",
     venue: "CogSci 2025",
     date: ym(2025, 7),
     kind: "paper",
+    card: "question-difficulty-2025",
   },
   {
     label: "Minds in the Making: Cognitive science and design thinking",
     venue: "CogSci 2025 Workshop",
     date: ym(2025, 7),
     kind: "workshop",
+    card: "minds-in-the-making-2025",
   },
   {
     label: "Human-centered evaluation of data visualization understanding in vision-language models",
     venue: "Scientific Reports 2026",
     date: ym(2026, 6), // TODO: confirm month
     kind: "paper",
+    card: "vlm-evaluation-2026",
   },
   {
     label: "Unconventional communication: making meaning across modalities",
     venue: "CogSci 2026 Workshop",
     date: ym(2026, 7),
     kind: "workshop",
+    card: "unconventional-comm-2026",
   },
 ];
 
@@ -361,6 +372,11 @@ type Hover =
   | { type: "pub"; index: number }
   | null;
 
+const scrollToCard = (id: string) => {
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.getElementById(id)?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+};
+
 function Timeline() {
   const [hover, setHover] = useState<Hover>(null);
   // Clock in timeline years, running backward from the present: I start
@@ -420,20 +436,36 @@ function Timeline() {
 
   const years = Array.from({ length: END - START + 1 }, (_, i) => START + i);
 
-  let tip: { x: number; title: string; lines: string[]; color: string } | null =
+  let tip: { style: CSSProperties; title: string; lines: string[]; color: string } | null =
     null;
   if (hover?.type === "placement") {
     const p = PLACEMENTS[hover.index];
     tip = {
-      x: pct((p.start + p.end) / 2),
+      style: {
+        left: `${Math.min(Math.max(pct((p.start + p.end) / 2), 15), 85)}%`,
+        top: totalH + 2,
+        transform: "translateX(-50%)",
+        maxWidth: "min(22rem, 90vw)",
+      },
       title: p.label,
       lines: [p.where, p.with, p.dates],
       color: p.color,
     };
   } else if (hover?.type === "pub") {
     const p = PUBS[hover.index];
+    // Beside the icon, on whichever side has more room
+    const x = pct(p.date);
+    const onRight = x < 50;
+    const room = onRight ? 100 - x : x;
+    // Half the icon at its hovered (1.5x) size, plus a gap
+    const offset = ((sz.dot * 15) / 20 / 2) * 1.5 + 8;
     tip = {
-      x: pct(p.date),
+      style: {
+        [onRight ? "left" : "right"]: `calc(${onRight ? x : 100 - x}% + ${offset}px)`,
+        top: axisY + stacks[hover.index] * (sz.dot + sz.dotGap),
+        transform: "translateY(-50%)",
+        maxWidth: `min(22rem, calc(${room}% - ${offset}px))`,
+      },
       title: p.label,
       lines: [p.venue],
       color: p.kind === "paper" ? "#991b1b" : "#374151",
@@ -531,11 +563,15 @@ function Timeline() {
 
         {PUBS.map((p, i) => {
           const active = hover?.type === "pub" && hover.index === i;
+          // Icons jump down to the matching card, when there is one
+          const Icon = p.card ? "a" : "div";
           return (
-            <div
+            <Icon
               key={p.label}
+              {...(p.card && { href: `#${p.card}`, "aria-label": p.label })}
               className={
-                "absolute cursor-pointer -translate-x-1/2 transition-transform " +
+                "absolute block -translate-x-1/2 transition-transform " +
+                (p.card ? "cursor-pointer" : "cursor-default") +
                 (active ? " scale-150" : "")
               }
               style={{
@@ -546,10 +582,15 @@ function Timeline() {
               }}
               onMouseEnter={() => setHover({ type: "pub", index: i })}
               onMouseLeave={() => setHover(null)}
-              onClick={() => setHover({ type: "pub", index: i })}
+              onClick={(e) => {
+                setHover({ type: "pub", index: i });
+                if (!p.card || e.metaKey || e.ctrlKey || e.shiftKey) return;
+                e.preventDefault();
+                scrollToCard(p.card);
+              }}
             >
               {p.kind === "paper" ? <PaperIcon className="block" size={sz.dot} /> : <WorkshopIcon className="block" size={sz.dot} />}
-            </div>
+            </Icon>
           );
         })}
 
@@ -568,13 +609,8 @@ function Timeline() {
 
         {tip && (
           <div
-            className="absolute z-10 px-3 py-2 text-xs sm:text-sm bg-white border rounded shadow-md pointer-events-none w-max max-w-[min(22rem,90vw)]"
-            style={{
-              left: `${Math.min(Math.max(tip.x, 15), 85)}%`,
-              top: totalH + 2,
-              transform: "translateX(-50%)",
-              borderColor: tip.color,
-            }}
+            className="absolute z-10 px-3 py-2 text-xs sm:text-sm bg-gray-100 rounded pointer-events-none w-max"
+            style={tip.style}
           >
             <div className="font-semibold" style={{ color: tip.color }}>
               {tip.title}

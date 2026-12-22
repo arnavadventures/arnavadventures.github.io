@@ -5,6 +5,7 @@ import { ALink } from "./Home/Home";
 
 const papers = [
   {
+    id: "vlm-evaluation-2026",
     name: "res",
     title:
       "Human-centered evaluation of data visualization understanding in vision-language models",
@@ -57,6 +58,7 @@ const papers = [
   },
 
   {
+    id: "question-difficulty-2025",
     name: "res",
     title:
       "Measuring and predicting variation in the difficulty of questions about data visualizations",
@@ -90,6 +92,7 @@ const papers = [
     imgAlt: "item sampling procedure",
   },
   {
+    id: "literacy-assessments-2025",
     name: "res",
     title:
       "Evaluating convergence between two data visualization literacy assessments",
@@ -140,6 +143,7 @@ const papers = [
     imgAlt: "Study design: administering GGR and VLAT assessments and analyzing error patterns",
   },
   {
+    id: "human-machine-2024",
     name: "res",
     title:
       "Evaluating human and machine understanding of data visualizations",
@@ -191,6 +195,7 @@ const papers = [
     imgAlt: "Visualizations of humans with coins on top",
   },
   {
+    id: "resource-allocation-2023",
     name: "res",
     title:
       "Designing Resource Allocation Tools to Promote Fair Allocation: Do Visualization and Information Framing Matter?",
@@ -283,6 +288,7 @@ const papers = [
 
 const workshops = [
   {
+    id: "unconventional-comm-2026",
     name: "res",
     title:
       "Unconventional communication: making meaning across modalities",
@@ -336,6 +342,7 @@ const workshops = [
     imgAlt: "A tangled line connecting doodles of a music note, speech bubble, pointing hand, ear, pencil, and eye",
   },
    {
+    id: "minds-in-the-making-2025",
     name: "res",
     title:
       "Minds in the Making: A workshop for cognitive science and design thinking",
@@ -380,10 +387,11 @@ const workshops = [
     imgAlt: "Visualizations of humans with coins on top",
   },
   {
+    id: "nightingale-2025",
     name: "res",
     title:
       "Nightingale Workshop: Advancing the science of data and visualization literacy",
-    year: 2024,
+    year: 2025,
     authors: (
       <>
       <ALink
@@ -417,6 +425,7 @@ const workshops = [
     imgAlt: "item sampling procedure",
   },
   {
+    id: "coggraph-2024",
     name: "res",
     title:
       "COGGRAPH: Building bridges between cognitive science and computer graphics",

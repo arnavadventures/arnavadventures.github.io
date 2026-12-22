@@ -2,6 +2,7 @@ import React, { useId } from 'react'
 import "./clippedpaper.css";
 
 interface IClippedPaperCard {
+	id?: string;
 	name: string;
 	title: string;
 	venue?: string;
@@ -46,7 +47,7 @@ const ClippedPaperCard: React.FC<IClippedPaperCard & { index?: number }> = (prop
 	const tilt = TILTS[(props.index ?? 0) % TILTS.length]
 
 	return (
-		<div className="paper-stack" style={{ "--tilt": `${tilt}deg` } as React.CSSProperties}>
+		<div id={o.id} className="paper-stack scroll-mt-8" style={{ "--tilt": `${tilt}deg` } as React.CSSProperties}>
 			<PaperClip layer="back" />
 			<div className="paper-sheet paper-sheet--back2" />
 			<div className="paper-sheet paper-sheet--back1" />
